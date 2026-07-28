@@ -1,0 +1,28 @@
+/* TCC Label Printer — toolbar buttons on the Products/Orders list screens.
+   Placement mirrors the old UkrSolution buttons (right of the filter row). */
+
+.tcc-lp-actions {
+    display: inline-block;
+    float: right;
+}
+
+.tcc-lp-btn.button {
+    height: 32px;
+    padding: 0 12px;
+    margin: 0 0 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    vertical-align: top;
+}
+
+.tcc-lp-btn .dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    margin: 0 5px 0 0;
+    flex: 0 0 auto;
+    color: currentColor;
+}
