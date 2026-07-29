@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TCC Label Printer
  * Description: Lean, dependency-free replacement for the UkrSolution "Product Labels Printing" plugin. Prints 40x20mm CODE-128 SKU labels for products and order labels — no external calls, no bloat. Adds "Product Label" / "Order label" buttons in the same places as the old plugin.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Benjamin Redjepi
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
 
 require_once __DIR__ . '/includes/class-code128.php';
 
-const VERSION      = '1.0.1';
+const VERSION      = '1.0.2';
 const NONCE_ACTION = 'tcc_print_labels';
 const PRINT_ACTION = 'tcc_print_labels';
 const CAPABILITY   = 'manage_woocommerce';
@@ -52,8 +52,8 @@ add_action('admin_enqueue_scripts', function ($hook) {
     if (!$screen) {
         return;
     }
-    // Products list, HPOS orders list, and legacy orders list.
-    $screens = array('edit-product', 'woocommerce_page_wc-orders', 'edit-shop_order');
+    // Products list, single product edit, HPOS orders list, and legacy orders list.
+    $screens = array('edit-product', 'product', 'woocommerce_page_wc-orders', 'edit-shop_order');
     if (!in_array($screen->id, $screens, true)) {
         return;
     }
@@ -126,6 +126,35 @@ $tcc_lp_order_buttons = function ($post_type = '') {
 };
 add_action('woocommerce_order_list_table_restrict_manage_orders', $tcc_lp_order_buttons);
 add_action('restrict_manage_posts', $tcc_lp_order_buttons);
+
+/**
+ * "Product Label" button in the single-product editor's media-button row
+ * (right of "Add Media"), replicating the old UkrSolution placement. Prints the
+ * label for the product currently being edited.
+ */
+add_action('media_buttons', function ($editor_id = '') {
+    // Render once, on the main product-description editor only (the short
+    // description editor is 'excerpt'). media_buttons fires during the editor
+    // render, where get_current_screen() is not dependable.
+    if ($editor_id !== 'content') {
+        return;
+    }
+
+    $post = get_post();
+    if (!$post || get_post_type($post) !== 'product') {
+        return;
+    }
+
+    $product_id = (int) $post->ID;
+    if (!$product_id) {
+        return;
+    }
+    ?>
+    <button type="button" class="button tcc-lp-btn" data-tcc-type="product" data-tcc-id="<?php echo esc_attr((string) $product_id); ?>">
+        <span class="dashicons dashicons-tag"></span> <?php esc_html_e('Product Label', 'tcc-label-printer'); ?>
+    </button>
+    <?php
+});
 
 /* -------------------------------------------------------------------------- */
 /* Print handler                                                              */

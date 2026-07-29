@@ -18,8 +18,10 @@
         return ids;
     }
 
-    function submitPrint(type) {
-        var ids = collectIds();
+    function submitPrint(type, explicitId) {
+        // Single-product editor supplies the product ID directly; list screens
+        // collect the ticked rows.
+        var ids = explicitId ? [explicitId] : collectIds();
         if (!ids.length) {
             window.alert(TCC_LP.noneMsg);
             return;
@@ -56,6 +58,6 @@
             return;
         }
         e.preventDefault();
-        submitPrint(btn.getAttribute('data-tcc-type'));
+        submitPrint(btn.getAttribute('data-tcc-type'), btn.getAttribute('data-tcc-id'));
     });
 })();
